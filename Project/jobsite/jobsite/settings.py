@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 # See https://docs.djangoproject.com/en/6.1/ref/settings/#middleware
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -150,6 +151,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATICFILES_DIRS = [
     BASE_DIR / 'jobsite/static/',
 ]
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # A location is looked up only when a recruiter saves a posting with a city/state.
 JOB_GEOCODING_URL = os.environ.get('JOB_GEOCODING_URL', 'https://nominatim.openstreetmap.org/search')
