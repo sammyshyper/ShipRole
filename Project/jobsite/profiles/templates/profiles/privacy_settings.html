@@ -1,0 +1,22 @@
+{% extends 'profiles/profile_layout.html' %}
+{% block profile_content %}
+<div class="card shadow-sm p-4">
+        <h1>Privacy Settings</h1>
+        <p>Choose what recruiters can see on your profile.</p>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-check mb-2">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn bg-dark text-white">
+                Save Changes
+            </button>
+            <a href="{% url 'profile' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+{% endblock profile_content %}

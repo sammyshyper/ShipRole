@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div><p class="job-eyebrow mb-1">Recruiter workspace</p><h1 class="h2 mb-1">{{ job.title }} analytics</h1>
+      <p class="text-muted mb-0">Posted by {{ job.recruiter.get_full_name|default:job.recruiter.username }}</p></div>
+  </div>
+  <div class="job_detail">
+    <section class="search-hero mb-3"> <!-- used styling from homepage to keep it consistent -->  
+      <h1 class="search-hero-title">Analytics</h1>
+      <p class="analytics-stat">Total Impressions: {{ job.impressions }}</p>
+      <p class="analytics-stat">Views: {{ job.views }}</p>
+      <p class="analytics-stat">Unique views (per browser session): {{ job.unique_views }}</p>
+      <p class="analytics-stat">Active Application count: {{ application_count }}</p>
+      <p class="analytics-note text-muted small mb-0">All metrics show totals since this job was posted.</p>
+      <p class="analytics-note text-muted small mb-0">Impressions = times this job appeared in all users' general listings.</p>
+      <p class="analytics-note text-muted small mb-0">Views = visits to this job's detail page (typically smaller than the impressions).</p>
+      <p class="analytics-note text-muted small mb-0">Application count = applications submitted for this job. Withdrawals are removed from the count.</p>
+    </section>
+  </div>
+
+{% endblock content %}

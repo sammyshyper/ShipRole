@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% comment %}
+Shared layout for the jobseeker profile area: a left sidebar plus a content pane.
+To add a new option, add a link under the matching group in the sidebar below.
+Child templates fill the `profile_content` block.
+{% endcomment %}
+{% block content %}
+{% with page=request.resolver_match.url_name %}
+<div class="container mt-4 mb-5">
+    <div class="row g-4">
+        {# Recruiters already have the main sidebar, so they only see the content pane #}
+        {% if user.accountinfo.type != 'recruiter' %}
+        <aside class="col-lg-3">
+            <div class="card shadow-sm">
+                <div class="card-body p-3">
+                    <div class="mb-3 px-2">
+                        <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                        <small class="text-muted">@{{ user.username }}</small>
+                    </div>
+
+                    <div class="list-group list-group-flush mb-3">
+                        <a href="{% url 'profile' %}" class="list-group-item list-group-item-action {% if page == 'profile' %}active{% endif %}">
+                            <i class="fa-solid fa-user me-2"></i>My Profile
+                        </a>
+                    </div>
+
+                    {# Each group is a collapsible dropdown; the group holding the current page starts open #}
+                    <button class="btn w-100 d-flex justify-content-between align-items-center text-uppercase text-muted small fw-semibold px-2" type="button" data-bs-toggle="collapse" data-bs-target="#grp-edit" aria-expanded="false">
+                        Edit Profile <i class="fa-solid fa-chevron-down small"></i>
+                    </button>
+                    <div id="grp-edit" class="collapse mb-2 {% if page == 'edit_profile' or page == 'add_education' or page == 'edit_education' or page == 'add_experience' or page == 'edit_experience' or page == 'add_project' or page == 'edit_project' or page == 'add_link' or page == 'edit_link' %}show{% endif %}">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'edit_profile' %}" class="list-group-item list-group-item-action {% if page == 'edit_profile' %}active{% endif %}">Headline &amp; Skills</a>
+                            <a href="{% url 'add_education' %}" class="list-group-item list-group-item-action {% if page == 'add_education' or page == 'edit_education' %}active{% endif %}">Education</a>
+                            <a href="{% url 'add_experience' %}" class="list-group-item list-group-item-action {% if page == 'add_experience' or page == 'edit_experience' %}active{% endif %}">Experience</a>
+                            <a href="{% url 'add_project' %}" class="list-group-item list-group-item-action {% if page == 'add_project' or page == 'edit_project' %}active{% endif %}">Projects</a>
+                            <a href="{% url 'add_link' %}" class="list-group-item list-group-item-action {% if page == 'add_link' or page == 'edit_link' %}active{% endif %}">Links</a>
+                        </div>
+                    </div>
+
+                    <button class="btn w-100 d-flex justify-content-between align-items-center text-uppercase text-muted small fw-semibold px-2" type="button" data-bs-toggle="collapse" data-bs-target="#grp-visibility" aria-expanded="false">
+                        Change Visibility <i class="fa-solid fa-chevron-down small"></i>
+                    </button>
+                    <div id="grp-visibility" class="collapse mb-2 {% if page == 'privacy_settings' %}show{% endif %}">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'privacy_settings' %}" class="list-group-item list-group-item-action {% if page == 'privacy_settings' %}active{% endif %}">Privacy Settings</a>
+                            <a href="{% url 'public_profile' user.username %}" class="list-group-item list-group-item-action">Preview as Recruiter</a>
+                        </div>
+                    </div>
+
+                    <button class="btn w-100 d-flex justify-content-between align-items-center text-uppercase text-muted small fw-semibold px-2" type="button" data-bs-toggle="collapse" data-bs-target="#grp-logout" aria-expanded="false">
+                        Log Out <i class="fa-solid fa-chevron-down small"></i>
+                    </button>
+                    <div id="grp-logout" class="collapse mb-2">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'accounts.logout_confirm' %}" class="list-group-item list-group-item-action">Log Out</a>
+                        </div>
+                    </div>
+
+                    <button class="btn w-100 d-flex justify-content-between align-items-center text-uppercase text-muted small fw-semibold px-2" type="button" data-bs-toggle="collapse" data-bs-target="#grp-delete" aria-expanded="false">
+                        Delete Account <i class="fa-solid fa-chevron-down small"></i>
+                    </button>
+                    <div id="grp-delete" class="collapse {% if page == 'delete_account' %}show{% endif %}">
+                        <div class="list-group list-group-flush">
+                            <a href="{% url 'delete_account' %}" class="list-group-item list-group-item-action text-danger {% if page == 'delete_account' %}active{% endif %}">Delete Account</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="{% if user.accountinfo.type == 'recruiter' %}col-lg-8 mx-auto{% else %}col-lg-9{% endif %}">
+            {% block profile_content %}{% endblock profile_content %}
+        </main>
+    </div>
+</div>
+{% endwith %}
+{% endblock content %}

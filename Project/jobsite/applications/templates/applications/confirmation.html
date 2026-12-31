@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow p-4">
+    <h1>Application submitted</h1>
+    <p>Your application for <strong>{{ application.job.title }}</strong> was submitted successfully.</p>
+    <p>Status: {{ application.get_status_display }}</p>
+    {% if application.note %}
+      <h2 class="h5">Your tailored note</h2>
+      <p>{{ application.note|linebreaksbr }}</p>
+    {% endif %}
+    <a href="{% url 'home.job_detail' application.job.id %}" class="btn bg-dark text-white">Back to job</a>
+  </div>
+</div>
+{% endblock content %}

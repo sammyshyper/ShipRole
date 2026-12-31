@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+{% comment %}
+User Story #5: the profile page recruiters see. It only shows the sections the job seeker
+allowed in their privacy settings, or "This profile is private" if they hid it entirely.
+When the owner opens it, it works as a preview with a note about their current settings.
+{% endcomment %}
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        {% if hidden %}
+            <h1>{{ profile.user.username }}</h1>
+            <p>This profile is private.</p>
+        {% else %}
+            {% if is_owner %}
+            <div class="alert alert-info">
+                {% if profile.is_public %}
+                    This is how recruiters see your profile.
+                {% else %}
+                    Your profile is private. Recruiters can't see it.
+                {% endif %}
+                <a href="{% url 'privacy_settings' %}">Change privacy settings</a>
+            </div>
+            {% endif %}
+            <h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+            {% if user.is_authenticated and not is_owner and not hidden %}
+                {% if user.accountinfo.type == 'recruiter' %}
+                    <a href="{% url 'send_message' profile.user.id %}" 
+                    class="btn bg-dark text-white mb-3">Message Candidate</a>
+                    <a href="{% url 'send_email' profile.user.id %}"
+                    class="btn bg-dark text-white mb-3">Email Candidate</a>
+                {% endif %}
+            {% endif %}
+            {% if show_headline and profile.headline %}
+                <h4>{{ profile.headline }}</h4>
+            {% endif %}
+            {% if show_email and profile.user.email %}
+                <p>Email: {{ profile.user.email }}</p>
+            {% endif %}
+            {% if show_location and location and location.city %}
+                <p>Location: {{ location.city }}{% if location.state %}, {{ location.state }}{% endif %}</p>
+            {% endif %}
+            {% if show_skills %}
+                <h3>Skills</h3>
+                <p>{{ profile.skills|default:"No skills listed." }}</p>
+            {% endif %}
+            {% if experiences is not None %}
+                <h3>Experience</h3>
+                {% for experience in experiences %}
+                <div class="mb-4">
+                    <h4>{{ experience.title }}</h4>
+                    <h5>{{ experience.company }}</h5>
+                    <p>
+                        {{ experience.start_date }} -
+                        {% if experience.end_date %}
+                            {{ experience.end_date }}
+                        {% else %}
+                            Present
+                        {% endif %}
+                    </p>
+                    <p>{{ experience.desc }}</p>
+                </div>
+                {% empty %}
+                    <p>No experience listed.</p>
+                {% endfor %}
+            {% endif %}
+            {% if links is not None %}
+                <h3>Links</h3>
+                {% for link in links %}
+                    <div class="mb-3">
+                        <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.site }}</a>
+                    </div>
+                {% empty %}
+                    <p>No links listed.</p>
+                {% endfor %}
+            {% endif %}
+            {% if projects is not None %}
+                <h3>Projects</h3>
+                {% for project in projects %}
+                    <div class="mb-3">
+                        <h4>{{ project.name }}</h4>
+                        <p>{{ project.description }}</p>
+                        {% if project.url %}
+                            <a href="{{ project.url }}" target="_blank" rel="noopener">View project</a>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p>No projects listed.</p>
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}

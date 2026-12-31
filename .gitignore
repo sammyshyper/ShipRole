@@ -1,0 +1,11 @@
+.DS_Store
+
+# Personal git ignore for local stuff 
+# inorder to use make a file called .Localignore and put all gitignore stuff in there
+# this gitignore should only be used for things the entire team wants to ignore
+.Localignore
+
+# added these to aviod merge conflicts
+__pycache__/
+*.py[cod]
+db.sqlite3

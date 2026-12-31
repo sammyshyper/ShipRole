@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div><p class="job-eyebrow mb-1">Recruiter workspace</p><h1 class="h2 mb-1">My Job Posts</h1>
+      <p class="text-muted mb-0">Manage your roles and review what candidates see.</p></div>
+    <a href="{% url 'home.create_job' %}" class="btn bg-dark text-white">Post a Job</a>
+  </div>
+  {# The view supplies only jobs owned by this recruiter. #}
+  {% for job in jobs %}
+    <div class="card job-card shadow-sm mb-3"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <h2 class="h4">{{ job.title }}</h2>
+          {% if job.company_name %}<p class="fw-semibold mb-1">{{ job.company_name }}</p>{% endif %}
+          <p class="text-muted mb-2">Posted {{ job.created_at|date:'M j, Y' }}</p>
+          <p class="mb-3">{{ job.description|truncatewords:30 }}</p>
+        </div>
+        {% if job.status == 'removed' %}
+          <span class="job-status job-status-removed">Removed by admin</span>
+        {% else %}
+          <span class="job-status {% if job.status == 'open' %}job-status-open{% else %}job-status-closed{% endif %}">{{ job.get_status_display }}</span>
+        {% endif %}
+      </div>
+      {% if job.status == 'removed' %}
+        {# Explain why the Edit button is missing on moderated posts #}
+        <div class="alert alert-warning small py-2 mb-3" role="alert">
+          An administrator removed this posting for violating site rules. It is hidden from candidates and can no longer be edited or reopened.
+        </div>
+      {% endif %}
+      <div class="job-actions d-flex flex-wrap gap-2">
+        <a href="{% url 'home.job_detail' job.id %}" class="btn btn-outline-dark">View Role</a>
+        {# Jobs removed by an admin can't be edited or reopened #}
+        {% if job.status != 'removed' %}
+          <a href="{% url 'home.edit_job' job.id %}" class="btn bg-dark text-white">Edit Job</a>
+        {% endif %}
+        <a href="{% url 'home.analytics_job' job.id %}" class="btn bg-dark text-white">View Analytics</a>
+        <a href="{% url 'applications:applicant_map' job.id %}" class="btn btn-outline-dark">Applicant Map</a>
+        {% if job.status == 'open' %}
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Bump Job</button>
+            <ul class="dropdown-menu">
+              <li>
+                <form method="POST" action="{% url 'home.bump_job' job.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item">Bump Now</button>
+                </form>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'home.auto_bump' job.id %}">Enable Auto-Bump (
+                  {% if job.auto_bump_selection == 1 %}1 Day
+                  {% elif job.auto_bump_selection == 3 %}3 Days
+                  {% elif job.auto_bump_selection == 7 %}7 Days
+                  {% elif job.auto_bump_selection == 14 %}14 Days
+                  {% elif job.auto_bump_selection == 30 %}30 Days
+                  {% elif job.auto_bump_selection == None %}Disabled
+                  {% endif %})
+                </a>
+              </li>
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div></div>
+  {% empty %}
+    <div class="card shadow-sm"><div class="card-body">You have not posted a job yet.</div></div>
+  {% endfor %}
+</main>
+{% endblock content %}

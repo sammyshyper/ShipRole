@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
+<main class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <a href="{% url 'home.my_jobs' %}" class="d-inline-block mb-3 text-decoration-none">&larr; My Job Posts</a>
+    <div class="card job-detail shadow-sm mb-4"><div class="card-body p-4 p-md-5">
+      <p class="job-eyebrow mb-1">Recruiter workspace</p>
+      <h1 class="h2">{% if editing %}Edit Job{% else %}Post a Job{% endif %}</h1>
+      <p class="text-muted">Add a clear title and description so candidates know what to expect.</p>
+      <hr>
+      {# The same form handles both new and existing jobs. #}
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          {% if field.is_hidden %}
+            {{ field }}
+          {% else %}
+          <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+            {{ field }}
+            {% if field.name == 'city' %}<div class="form-text">Use the job's work location. City and state let job seekers find it on the map.</div>{% endif %}
+            {% if field.name == 'office_address' %}<div class="form-text">Optional street address shown to candidates. Place an exact pin when you add an address.</div>{% endif %}
+            {% if field.name == 'latitude' %}<div class="form-text">City and state are located automatically when you save. Click the map to pin the exact office location.</div>{% endif %}
+            {% if field.name == 'status' %}<div class="form-text">Closed roles stay in My Job Posts but do not accept new applications.</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          {% endif %}
+          {% if field.name == 'longitude' %}
+            {# The map picker follows the coordinate fields in the form. #}
+            <div class="mb-4">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <button id="find-job-city" type="button" class="btn btn-outline-primary btn-sm" data-url="{% url 'home.search_job_location' %}">Find city on map</button>
+                <span id="job-location-status" class="form-text mt-0" role="status" aria-live="polite">Click the building on the map to set the exact office pin.</span>
+              </div>
+              <div id="job-location-picker" class="job-location-picker border rounded" role="region" aria-label="Choose job location on street map"></div>
+              <p class="form-text">City lookup by <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> using GeoNames location data.</p>
+            </div>
+          {% endif %}
+        {% endfor %}
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+          <button type="submit" class="btn bg-dark text-white">{% if editing %}Save Changes{% else %}Post Job{% endif %}</button>
+          <a href="{% url 'home.my_jobs' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div></div>
+</main>
+<script type="module" src="{% static 'js/job_location_picker.js' %}?v=2"></script>
+{% endblock content %}

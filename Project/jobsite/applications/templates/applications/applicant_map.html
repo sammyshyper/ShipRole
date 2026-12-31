@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
+<header class="bg-dark text-white py-4">
+  <div class="container">
+    <a href="{% url 'applications:pipeline' %}?job={{ job.id }}" class="text-white-50 text-decoration-none">&larr; Applicant pipeline</a>
+    <h1 class="h2 mt-2 mb-1">Applicant Map</h1>
+    <p class="mb-0 text-white-50">{{ job.title }} &middot; {{ mapped_count }} mapped applicant{{ mapped_count|pluralize }}</p>
+  </div>
+</header>
+
+<main class="container py-4">
+  <div class="alert alert-light border" role="note">
+    Only applicants who made their profile and location visible are shown. Pins represent an approximate city location.
+  </div>
+  <div class="job-map-frame">
+    <div id="applicant-map" class="job-map border rounded shadow-sm" role="region" aria-label="Clustered map of applicants for {{ job.title }}"></div>
+    <div id="applicant-map-placeholder" class="job-map-placeholder">
+      {% if applicant_points %}Loading applicant map&hellip;{% else %}No applicants have a shared map location yet.{% endif %}
+    </div>
+  </div>
+  <p class="small text-muted mt-2">Select a cluster to zoom in, or select an applicant marker to view their profile. Street map by <a href="https://openfreemap.org/">OpenFreeMap</a> using <a href="https://www.openstreetmap.org/copyright">OpenStreetMap data</a>.</p>
+</main>
+
+{{ applicant_points|json_script:"applicant-map-data" }}
+<script type="module" src="{% static 'js/applicant_map.js' %}"></script>
+{% endblock content %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-sm p-4">
+    <h1>Automatic Job Bumping</h1>
+    <p>Choose how often this job should automatically be bumped.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="disabled"
+                   {% if not job.auto_bump_selection %}checked{% endif %}>
+            <label class="form-check-label">Disabled</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="1"
+                   {% if job.auto_bump_selection == 1 %}checked{% endif %}>
+            <label class="form-check-label">Every day</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="3"
+                   {% if job.auto_bump_selection == 3 %}checked{% endif %}>
+            <label class="form-check-label">Every 3 days</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="7"
+                   {% if job.auto_bump_selection == 7 %}checked{% endif %}>
+            <label class="form-check-label">Every 7 days</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="14"
+                   {% if job.auto_bump_selection == 14 %}checked{% endif %}>
+            <label class="form-check-label">Every 14 days</label>
+        </div>
+
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="auto_bump_selection" value="30"
+                   {% if job.auto_bump_selection == 30 %}checked{% endif %}>
+            <label class="form-check-label">Every 30 days</label>
+        </div>
+
+        <button type="submit" class="btn bg-dark text-white">Save Changes</button>
+        <a href="{% url 'home.my_jobs' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock content %}

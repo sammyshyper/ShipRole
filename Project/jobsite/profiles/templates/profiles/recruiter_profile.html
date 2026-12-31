@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card job-detail shadow-sm"><div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div>
+            <h1 class="h3 mb-0">{{ user.get_full_name|default:user.username }}</h1>
+            <div class="text-muted">@{{ user.username }} &middot; Recruiter</div>
+          </div>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Company</dt>
+          <dd class="col-sm-8">{{ user.accountinfo.company_name|default:"Not set" }}</dd>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8">{{ user.email|default:"Not set" }}</dd>
+          <dt class="col-sm-4">Location</dt>
+          <dd class="col-sm-8">{% if user.accountinfo.city %}{{ user.accountinfo.city }}, {{ user.accountinfo.state }} {{ user.accountinfo.zip_code }}{% else %}Not set{% endif %}</dd>
+          <dt class="col-sm-4">Member since</dt>
+          <dd class="col-sm-8">{{ user.date_joined|date:"F Y" }}</dd>
+        </dl>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card stat-card shadow-sm"><div class="card-body d-grid gap-2">
+        <a href="{% url 'home.my_jobs' %}" class="btn btn-outline-dark">Manage Job Posts</a>
+        <a href="{% url 'accounts.logout_confirm' %}" class="btn bg-dark text-white">Log Out</a>
+      </div></div>
+    </div>
+  </div>
+</main>
+{% endblock content %}

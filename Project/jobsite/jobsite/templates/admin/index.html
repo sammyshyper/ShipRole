@@ -1,0 +1,25 @@
+{% extends "admin/index.html" %}
+{# User Story #21: adds an "Export Data (CSV)" box to the Django admin home page, under the model list #}
+
+{% block content %}
+<div id="content-main" class="app-list">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  <div class="module">
+    <table>
+      <caption>Export Data (CSV)</caption>
+      <tr>
+        <th scope="row">Users</th>
+        <td><a href="{% url 'reports.export_users' %}" class="button">Download</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Job Seeker Profiles</th>
+        <td><a href="{% url 'reports.export_profiles' %}" class="button">Download</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Job Postings</th>
+        <td><a href="{% url 'reports.export_jobs' %}" class="button">Download</a></td>
+      </tr>
+    </table>
+  </div>
+</div>
+{% endblock %}

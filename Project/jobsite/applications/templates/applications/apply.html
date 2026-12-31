@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow p-4">
+    <h1>Apply to {{ job.title }}</h1>
+    {% if existing_application %}
+      <div class="alert alert-info">You have already applied to this job.</div>
+      <a href="{% url 'applications:confirmation' existing_application.id %}" class="btn bg-dark text-white">
+        View application
+      </a>
+    {% else %}
+      <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="mb-3">
+          {{ form.note.label_tag }}
+          {{ form.note }}
+          {% if form.note.help_text %}
+            <div class="form-text">{{ form.note.help_text }}</div>
+          {% endif %}
+          {% for error in form.note.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+          <div id="note-character-count" class="form-text text-muted" aria-live="polite">
+            0 / 2,000 characters
+          </div>
+        </div>
+        <button type="submit" class="btn bg-dark text-white">Submit application</button>
+        <a href="{% url 'home.job_detail' job.id %}" class="btn btn-secondary">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const noteField = document.getElementById("id_note");
+  const counter = document.getElementById("note-character-count");
+  if (!noteField || !counter) return;
+
+  const maximumLength = Number(noteField.getAttribute("maxlength")) || 2000;
+  const updateCounter = () => {
+    const currentLength = noteField.value.length;
+    counter.textContent = `${currentLength.toLocaleString()} / ${maximumLength.toLocaleString()} characters`;
+    const nearLimit = currentLength >= maximumLength * 0.9;
+    counter.classList.toggle("text-warning", nearLimit);
+    counter.classList.toggle("text-muted", !nearLimit);
+  };
+
+  noteField.addEventListener("input", updateCounter);
+  updateCounter();
+});
+</script>
+{% endblock content %}

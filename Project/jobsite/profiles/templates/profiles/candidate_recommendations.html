@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="mb-3">
+        <h1>Candidate Recommendations</h1>
+        <p class="text-muted mb-0">Choose which matching strategy should rank candidates for the selected job.</p>
+    </div>
+
+    <div class="btn-group mb-4" role="group" aria-label="Candidate tools">
+        <a href="{% url 'candidate_search' %}" class="btn btn-outline-dark">Search Candidates</a>
+        <a href="{% url 'candidate_recommendations' %}" class="btn btn-dark">Recommendations</a>
+    </div>
+
+    {% if jobs %}
+        <form method="GET" class="card shadow-sm p-3 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="job" class="form-label">Job posting</label>
+                    <select id="job" name="job" class="form-select">
+                        {% for job in jobs %}
+                            <option value="{{ job.id }}"{% if selected_job and job.id == selected_job.id %} selected{% endif %}>
+                                {{ job.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="match" class="form-label">Matching strategy</label>
+                    <select id="match" name="match" class="form-select">
+                        <option value="skills_projects"{% if match_mode == 'skills_projects' %} selected{% endif %}>Skills and projects</option>
+                        <option value="skills"{% if match_mode == 'skills' %} selected{% endif %}>Skills only</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn bg-dark text-white w-100">View Recommendations</button>
+                </div>
+            </div>
+        </form>
+
+        {% if selected_job.skills %}
+            <p><strong>Required skills:</strong> {{ selected_job.skills }}</p>
+            <div class="row g-3">
+                {% for recommendation in recommendations %}
+                    <div class="col-md-6">
+                        <div class="card shadow-sm h-100 p-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h2 class="h4">{{ recommendation.profile.user.get_full_name|default:recommendation.profile.user.username }}</h2>
+                                <span class="badge bg-dark">{{ recommendation.score }}% match</span>
+                            </div>
+                            {% if recommendation.profile.show_headline and recommendation.profile.headline %}
+                                <p>{{ recommendation.profile.headline }}</p>
+                            {% endif %}
+                            <p><strong>Matched skills:</strong> {{ recommendation.matched_skills|join:", " }}</p>
+                            {% if recommendation.profile.show_skills and recommendation.profile.skills %}
+                                <p><strong>Skills:</strong> {{ recommendation.profile.skills }}</p>
+                            {% endif %}
+                            {% if recommendation.profile.show_location and recommendation.profile.user.accountinfo.city %}
+                                <p><strong>Location:</strong> {{ recommendation.profile.user.accountinfo.city }}{% if recommendation.profile.user.accountinfo.state %}, {{ recommendation.profile.user.accountinfo.state }}{% endif %}</p>
+                            {% endif %}
+                            <div class="mt-auto">
+                                <a href="{% url 'public_profile' recommendation.profile.user.username %}" class="btn btn-outline-dark">View Profile</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info">No public candidates currently match this job's required skills.</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">Add required skills to this job to receive candidate recommendations.</div>
+        {% endif %}
+    {% else %}
+        <div class="card shadow-sm p-4 text-center">
+            <h2>No job postings yet</h2>
+            <p>Post a job with required skills before viewing recommendations.</p>
+            <div><a href="{% url 'home.create_job' %}" class="btn bg-dark text-white">Post a Job</a></div>
+        </div>
+    {% endif %}
+</div>
+{% endblock content %}

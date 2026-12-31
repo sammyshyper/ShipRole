@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
+{% if user.accountinfo.type == 'recruiter' %}
+{# The recruiter top bar already names the page, so keep this header short #}
+<div class="container pt-4">
+  <section class="search-hero py-3">
+    <p class="mb-0 text-muted">Find open roles near you and select a pin to view the posting.</p>
+  </section>
+</div>
+{% else %}
+<header class="bg-dark text-white py-4">
+  <div class="container">
+    <a href="{% url 'home.find_jobs' %}" class="text-white-50 text-decoration-none">&larr; All jobs</a>
+    <h1 class="h2 mt-2 mb-1">Explore jobs on a map</h1>
+    <p class="mb-0 text-white-50">Find open roles near you and select a pin to view the posting.</p>
+  </div>
+</header>
+{% endif %}
+<main class="container py-4">
+  <div class="row g-3">
+    <div class="col-lg-4 order-2 order-lg-1">
+      <section class="card job-detail shadow-sm h-100" aria-label="Job map results">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <p class="job-map-eyebrow mb-1">Explore nearby</p>
+              <h2 class="h5 mb-0">Open jobs</h2>
+            </div>
+            <span id="job-map-count" class="job-map-count" aria-live="polite"></span>
+          </div>
+          <div class="job-map-filter-panel mb-3">
+            {# Browser location is requested only when the seeker clicks this button. #}
+            <div class="d-flex align-items-start gap-2 mb-3">
+              <span class="job-map-location-icon" aria-hidden="true">⌖</span>
+              <div>
+                <h3 class="h6 mb-1">Search around you</h3>
+                <p class="small text-muted mb-0">
+                  Use your browser location to see roles within your preferred distance.
+                </p>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button id="find-near-me" type="button" class="btn bg-dark text-white btn-sm">
+                Use my location
+              </button>
+              <button id="show-all-jobs" type="button" class="btn btn-outline-secondary btn-sm" hidden>
+                Clear distance
+              </button>
+            </div>
+            <label for="distance-filter" class="form-label small fw-semibold">Maximum distance</label>
+            <select id="distance-filter"
+                    class="form-select form-select-sm"
+                    aria-describedby="distance-help"
+                    disabled>
+              <option value="25">Within 25 miles</option>
+              <option value="50">Within 50 miles</option>
+              <option value="100" selected>Within 100 miles</option>
+              <option value="250">Within 250 miles</option>
+            </select>
+            <p id="distance-help" class="small text-muted mb-0 mt-2">
+              Distance is measured in a straight line. Enable location to choose a range.
+            </p>
+          </div>
+          {# JavaScript updates these status messages as the radius changes. #}
+          <p id="job-map-status" class="job-map-status small mb-3" role="status" aria-live="polite">
+            Showing all open jobs. Use your location to filter by distance.
+          </p>
+          <p id="job-map-sort-label" class="job-map-sort-label small fw-semibold mb-2" hidden>
+            Closest jobs first
+          </p>
+          <div id="job-map-results" class="job-map-results">
+            {% for job in jobs %}
+              {# Coordinates feed the map pins and the client-side distance filter. #}
+              <article class="job-map-result border rounded p-3 mb-2"
+                       data-job-id="{{ job.id }}"
+                       data-latitude="{{ job.latitude|default_if_none:'' }}"
+                       data-longitude="{{ job.longitude|default_if_none:'' }}"
+                       data-office-address="{% if job.office_pin_confirmed %}{{ job.office_address }}{% endif %}">
+                <h3 class="h6 mb-1">{{ job.title }}</h3>
+                {% if job.company_name %}
+                  <p class="small fw-semibold mb-1">{{ job.company_name }}</p>
+                {% endif %}
+                {% if job.city and job.state %}
+                  <p class="small text-muted mb-1">{{ job.city }}, {{ job.state }}</p>
+                {% else %}
+                  <p class="small text-muted mb-1">Location not provided</p>
+                {% endif %}
+                {% if job.office_pin_confirmed %}
+                  <p class="small mb-1">Office pin{% if job.office_address %} · {{ job.office_address }}{% endif %}</p>
+                {% endif %}
+                {% if not job.latitude or not job.longitude %}
+                  <p class="small text-muted mb-2">Map pin unavailable</p>
+                {% endif %}
+                {# The script supplies the distance badge after location permission is granted. #}
+                <span class="job-map-distance" hidden></span>
+                <a class="small fw-semibold" href="{% url 'home.job_detail' job.id %}">
+                  View role<span class="visually-hidden">: {{ job.title }}</span>
+                </a>
+              </article>
+            {% empty %}
+              <p class="text-muted">No open jobs yet.</p>
+            {% endfor %}
+          </div>
+          <div id="job-map-empty" class="job-map-empty" hidden>
+            <strong>No jobs in this range</strong>
+            <p class="small mb-0 mt-1">
+              Try a wider distance or clear the filter to see every open role.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-8 order-1 order-lg-2">
+      <div class="job-map-frame">
+        <div id="job-map"
+             class="job-map border rounded shadow-sm"
+             role="region"
+             aria-label="Map of open job postings"></div>
+        <div id="job-map-placeholder" class="job-map-placeholder">Loading street map…</div>
+        <div class="job-map-legend" aria-label="Map legend">
+          <span><i class="job-map-legend-dot job-map-legend-dot-job" aria-hidden="true"></i> Job</span>
+          <span><i class="job-map-legend-dot job-map-legend-dot-you" aria-hidden="true"></i> You</span>
+        </div>
+      </div>
+      <p class="small text-muted mt-2">
+        Map pins may mark a city rather than an exact office. Jobs without a map location appear when the distance filter is cleared.
+        Street map by <a href="https://openfreemap.org/">OpenFreeMap</a> using
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap data</a>.
+      </p>
+    </div>
+  </div>
+</main>
+<script type="module" src="{% static 'js/job_map.js' %}?v=3"></script>
+{% endblock content %}

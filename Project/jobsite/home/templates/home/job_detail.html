@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% if job.latitude and job.longitude %}<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">{% endif %}
+<main class="container py-4">
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <a href="{% url 'home.index' %}" class="d-inline-block mb-3 text-decoration-none">&larr; All jobs</a>
+    <div class="card job-detail shadow-sm"><div class="card-body p-4 p-md-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div><p class="job-eyebrow mb-1">Job opportunity</p><h1 class="h2 mb-2">{{ job.title }}</h1></div>
+        <span class="job-status {% if job.status == 'open' %}job-status-open{% else %}job-status-closed{% endif %}">{{ job.get_status_display }}</span>
+      </div>
+      {% if job.company_name %}<p class="h5 text-secondary mb-2">{{ job.company_name }}</p>{% endif %}
+      {% if job.city and job.state %}<p class="text-muted mb-2"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ job.city }}, {{ job.state }}</p>{% endif %}
+      {% if job.office_pin_confirmed and job.office_address %}<p class="fw-semibold mb-2">{{ job.office_address }}</p>{% endif %}
+      <p class="text-muted small mb-0">{% if job.recruiter %}Posted by {{ job.recruiter.get_full_name|default:job.recruiter.username }} · {% endif %}{{ job.created_at|date:'M j, Y' }}</p>
+      {% if job.latitude and job.longitude %}
+        <section class="mt-4" aria-label="Job location">
+          <h2 class="h5 mb-2">{% if job.office_pin_confirmed %}Office location{% else %}Approximate city location{% endif %}</h2>
+          <div class="job-map-frame">
+            <div id="job-detail-map" class="job-detail-map border rounded" data-latitude="{{ job.latitude }}" data-longitude="{{ job.longitude }}" data-exact="{% if job.office_pin_confirmed %}true{% else %}false{% endif %}" data-address="{% if job.office_pin_confirmed %}{{ job.office_address }}{% endif %}" role="region" aria-label="{% if job.office_pin_confirmed %}Pinned office location{% else %}Approximate city location{% endif %} on street map"></div>
+            <div id="job-detail-map-status" class="job-map-placeholder" role="status">Loading street map…</div>
+          </div>
+          {% if job.office_pin_confirmed %}
+            <p class="small text-muted mt-2 mb-0">Pinned by the recruiter · <a href="https://www.openstreetmap.org/directions?to={{ job.latitude }},{{ job.longitude }}" target="_blank" rel="noopener noreferrer">Open directions<span class="visually-hidden"> in a new tab</span></a></p>
+          {% else %}
+            <p class="small text-muted mt-2 mb-0">This pin marks the city center. The recruiter has not confirmed an exact office location.</p>
+          {% endif %}
+          <p class="small text-muted mt-1 mb-0">Street map by <a href="https://openfreemap.org/">OpenFreeMap</a> using <a href="https://www.openstreetmap.org/copyright">OpenStreetMap data</a>.</p>
+        </section>
+      {% endif %}
+      <hr>
+      <h2 class="h5 mb-3">About this role</h2>
+      <div class="job-description mb-4">{{ job.description }}</div>
+      <h2 class="h5 mb-3">Skills Required</h2>
+      {% if job.skills %}
+        <div class="job-skills mb-4">{{ job.skills }}</div>
+      {% else %}
+        <p class="text-muted mb-4">No specific skills listed for this role.</p>
+      {% endif %}
+      
+      <div class="d-flex flex-wrap align-items-center gap-2">
+      {% if is_owner %}
+        <a href="{% url 'home.edit_job' job.id %}" class="btn bg-dark text-white">Edit Job</a>
+        <a href="{% url 'home.my_jobs' %}" class="btn btn-outline-secondary">My Job Posts</a>
+      {% elif can_apply %}
+        {% if has_applied %}
+          <p class="text-success mb-0">You have applied to this job.</p>
+        {% else %}
+          <a href="{% url 'applications:apply' job.id %}" class="btn bg-dark text-white">Apply Now</a>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <a href="{% url 'accounts.login' %}" class="btn bg-dark text-white">Log in to Apply</a>
+      {% endif %}
+      
+      {% if user.is_authenticated and not is_owner %}
+          <form method="post"
+                action="{% url 'bookmark.add' id=job.id %}"
+                class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-outline-primary" type="submit"> <!-- Display "Unbookmark" if the job is bookmarked, otherwise "Bookmark" -->
+              {% if is_bookmarked %}Unbookmark{% else %}Bookmark{% endif %}
+            </button>
+          </form>
+        {% endif %}
+
+      {% if can_report and not is_owner %}
+        <a href="{% url 'home.report_job' job.id %}" class="btn btn-outline-danger">Report Job</a>
+      {% endif %}
+
+      {% if can_withdraw and not is_owner %}
+        <form method="post" action="{% url 'applications:withdraw' application.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary">Withdraw Application</button>
+        </form>
+      {% endif %}
+      </div>
+    </div></div>
+    {% if is_owner %}
+      <div class="card job-detail shadow-sm mt-4"><div class="card-body p-4">
+        <h2 class="h4 mb-3">Applicants</h2>
+        {% for application in applications %}
+          <div class="applicant-row border rounded p-3 mb-3">
+            <p class="mb-2">
+              <a href="{% url 'public_profile' application.applicant.username %}">{{ application.applicant.get_full_name|default:application.applicant.username }}</a>
+              · {{ application.applied_at|date:'M j, Y' }}
+              · {{ application.get_status_display }}
+            </p>
+            {% if application.note %}
+              <p class="mb-0">{{ application.note|linebreaksbr }}</p>
+            {% else %}
+              <p class="text-muted mb-0">No tailored note included.</p>
+            {% endif %}
+          </div>
+        {% empty %}<p class="mb-0">No applications yet.</p>{% endfor %}
+      </div></div>
+    {% endif %}
+  </div></div>
+</main>
+{% if job.latitude and job.longitude %}<script type="module" src="{% static 'js/job_detail_map.js' %}"></script>{% endif %}
+{% endblock content %}

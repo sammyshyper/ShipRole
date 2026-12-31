@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<main class="container py-5">
+  <div class="text-center mb-4">
+    <h1 class="search-hero-title mb-1">Create your account</h1>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-md-5 col-lg-4">
+      <a href="{% url 'accounts.jobseeker_signup' %}" class="card job-card shadow-sm h-100 text-decoration-none text-reset">
+        <div class="card-body p-4 text-center">
+          <h2 class="h5">Job Seeker</h2>
+          <p class="text-muted mb-4">Find roles, apply to jobs, and track your applications.</p>
+          <span class="btn bg-dark text-white mt-auto">Sign up as a Job Seeker</span>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-5 col-lg-4">
+      <a href="{% url 'accounts.recruiter_signup' %}" class="card job-card shadow-sm h-100 text-decoration-none text-reset">
+        <div class="card-body p-4 text-center">
+          <h2 class="h5">Recruiter</h2>
+          <p class="text-muted mb-4">Post jobs, search candidates, and manage your pipeline.</p>
+          <span class="btn bg-dark text-white mt-auto">Sign up as a Recruiter</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+{% endblock content %}

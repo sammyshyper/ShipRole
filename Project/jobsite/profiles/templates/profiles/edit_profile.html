@@ -1,0 +1,16 @@
+{% extends 'profiles/profile_layout.html' %}
+{% block profile_content %}
+<div class="card shadow-sm p-4">
+        <h1>Edit Profile</h1>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn bg-dark text-white">
+                Save Changes
+            </button>
+            <a href="{% url 'profile' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+{% endblock profile_content %}

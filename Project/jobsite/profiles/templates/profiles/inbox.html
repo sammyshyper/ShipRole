@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Inbox</h2>
+    {% for conversation in conversations %}
+        <div class="card shadow-sm mb-3 p-3">
+            <h5>
+                <a data-bs-toggle="collapse" href="#conversation{{ conversation.recruiter.id }}">
+                    {{ conversation.recruiter.get_full_name|default:conversation.recruiter.username }}
+                </a>
+            </h5>
+
+            <div class="collapse" id="conversation{{ conversation.recruiter.id }}">
+                {% for msg in conversation.messages %}
+                    <div class="card mb-3 p-3
+                        {% if msg.sender == request.user %}
+                            bg-primary text-white
+                        {% endif %}">
+                        <p>From: {{ msg.sender.get_full_name|default:msg.sender.username }}</p>
+                        <p>To: {{ msg.recipient.get_full_name|default:msg.recipient.username }}</p>
+                        <p>{{ msg.content }}</p>
+                        <small>{{ msg.timestamp }}</small>
+                    </div>
+                {% endfor %}
+                <a href="{% url 'send_message' conversation.recruiter.id %}" class="btn btn-primary">Send Reply</a>
+            </div>
+        </div>
+    {% empty %}
+        <p>You have no messages.</p>
+    {% endfor %}
+</div>
+{% endblock content %}
