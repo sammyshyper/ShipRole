@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 
 import os
 from pathlib import Path
+import dj_database_url
 
 # Allows recruiters to send emails using our website's Gmail account (jobseeker56@gmail.com)
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
@@ -100,11 +101,17 @@ WSGI_APPLICATION = 'jobsite.wsgi.application'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
 DATABASES = {
+    "default": dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+}
+
+'''
+DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+'''
 
 
 # Password validation
@@ -156,3 +163,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # A location is looked up only when a recruiter saves a posting with a city/state.
 JOB_GEOCODING_URL = os.environ.get('JOB_GEOCODING_URL', 'https://nominatim.openstreetmap.org/search')
+
+CSRF_TRUSTED_ORIGINS = ["https://shiprole.onrender.com"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
