@@ -166,3 +166,10 @@ JOB_GEOCODING_URL = os.environ.get('JOB_GEOCODING_URL', 'https://nominatim.opens
 
 CSRF_TRUSTED_ORIGINS = ["https://shiprole.onrender.com"]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.security.csrf": {"handlers": ["console"], "level": "WARNING"}},
+}
